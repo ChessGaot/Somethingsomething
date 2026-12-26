@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alien Chess Hub — Daily & Current Matches</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --border: #dce6f2;
+      --text: #182230;
+      --muted: #5c6f85;
+      --sky: #38bdf8;
+      --sky-dark: #0284c7;
+      --sky-soft: #e0f2fe;
+      --need-bg: #fff1f0;
+      --need-text: #d92d20;
+      --tied-bg: #e0f2fe;
+      --tied-text: #0369a1;
+      --lead-bg: #ecfdf3;
+      --lead-text: #067647;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 10px 32px;
+    }
+
+    .sidebar-widget {
+      width: 100%;
+      max-width: 368px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .sun-icon {
+      width: 20px;
+      height: 20px;
+      color: #0ea5e9;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .live-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--sky-dark);
+      background: var(--sky-soft);
+      padding: 2px 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky-dark);
+    }
+
+    .refresh-btn {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: var(--sky-dark);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .refresh-btn:hover { background: #e0f2fe; }
+
+    /* Top Mode Switcher: Upcoming Daily vs Current Matches */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px 6px;
+      background: #f8fbff;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--sky-dark);
+      border-color: var(--sky-dark);
+      color: #ffffff;
+    }
+
+    /* Sub-tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px 14px 10px;
+      background: #f8fbff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: 1px solid #bae6fd;
+      background: #ffffff;
+      color: var(--sky-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--sky);
+      border-color: var(--sky-dark);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.12);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Match list */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .match-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+    }
+
+    .match-card:hover { background: #f0f9ff; }
+
+    .logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--sky-dark);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .match-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .match-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .match-meta {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .match-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .score-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge.need { background: var(--need-bg); color: var(--need-text); }
+    .badge.tied { background: var(--tied-bg); color: var(--tied-text); }
+    .badge.lead { background: var(--lead-bg); color: var(--lead-text); }
+
+    /* Footer */
+    .footer {
+      padding: 10px 14px;
+      background: #f8fbff;
+    }
+
+    .more-btn {
+      width: 100%;
+      background: var(--sky);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .more-btn:hover { background: var(--sky-dark); }
+
+    .state-msg {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* API JSON Drawer */
+    .api-drawer {
+      width: 100%;
+      max-width: 368px;
+      margin-top: 10px;
+    }
+
+    .api-toggle {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .api-json {
+      display: none;
+      margin-top: 6px;
+      background: #0f172a;
+      color: #e0f2fe;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .api-json.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="sidebar-widget">
+    <div class="header">
+      <div class="header-left">
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 18a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zm10-9a1 1 0 0 1-1 1h-2a1 1 0 1 1 0-2h2a1 1 0 0 1 1 1zM5 12a1 1 0 0 1-1 1H2a1 1 0 1 1 0-2h2a1 1 0 0 1 1 1zm13.364-6.364a1 1 0 0 1 0 1.414l-1.414 1.414a1 1 0 1 1-1.414-1.414l1.414-1.414a1 1 0 0 1 1.414 0zM7.05 16.95a1 1 0 0 1 0 1.414L5.636 19.778a1 1 0 1 1-1.414-1.414l1.414-1.414a1 1 0 0 1 1.414 0zm11.314 2.828a1 1 0 0 1-1.414 0l-1.414-1.414a1 1 0 1 1-1.414-1.414l1.414 1.414a1 1 0 0 1 0 1.414zM7.05 7.05a1 1 0 0 1-1.414 0L4.222 5.636a1 1 0 0 1 1.414-1.414L7.05 5.636a1 1 0 0 1 0 1.414z"/>
+        </svg>
+        <span class="title">Daily</span>
+        <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="loadMatches()">↻ Refresh</button>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="mode-bar">
+      <button class="mode-btn active" id="modeUpcoming" onclick="switchMode('upcoming')">Upcoming</button>
+      <button class="mode-btn" id="modeCurrent" onclick="switchMode('current')">Current Matches</button>
+    </div>
+
+    <!-- Sub-Tabs (dynamically labeled per mode) -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabA" onclick="switchTab('a')">
+        <span id="labelA">Need Players</span> <span class="tab-count" id="countA">0</span>
+      </button>
+      <button class="tab-btn" id="tabB" onclick="switchTab('b')">
+        <span id="labelB">Tied / Lead</span> <span class="tab-count" id="countB">0</span>
+      </button>
+    </div>
+
+    <div class="match-list" id="matchList">
+      <div class="state-msg">Loading Alien Chess Hub matches…</div>
+    </div>
+
+    <div class="footer" id="footerWrap" style="display:none;">
+      <button class="more-btn" id="moreBtn" onclick="toggleShowAll()">See more matches</button>
+    </div>
+  </div>
+
+  <div class="api-drawer">
+    <button class="api-toggle" onclick="document.getElementById('apiJson').classList.toggle('open')">
+      <span>View API JSON</span>
+      <span>▾</span>
+    </button>
+    <pre class="api-json" id="apiJson">Loading…</pre>
+  </div>
+
+  <script>
+    const CLUB_SLUG = 'alien-chess-hub';
+    const MATCHES_URL = `https://api.chess.com/pub/club/${CLUB_SLUG}/matches`;
+    const VISIBLE_LIMIT = 5;
+
+    let currentMode = 'upcoming'; // 'upcoming' | 'current'
+    let currentTab = 'a';         // 'a' | 'b'
+    let showAll = false;
+
+    let dataStore = {
+      upcoming: { a: [], b: [] },
+      current: { a: [], b: [] }
+    };
+
+    const clubCache = new Map();
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function getClubDetails(clubApiUrl) {
+      if (clubCache.has(clubApiUrl)) return clubCache.get(clubApiUrl);
+      try {
+        const d = await fetchJson(clubApiUrl);
+        clubCache.set(clubApiUrl, d);
+        return d;
+      } catch {
+        return { name: clubApiUrl.split('/').pop(), icon: '' };
+      }
+    }
+
+    function initials(name) {
+      return (name || 'C').split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('');
+    }
+
+    function formatDate(ts) {
+      if (!ts) return 'LIVE';
+      return new Date(ts * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+    }
+
+    function formatBoardScore(team, opp) {
+      const tScore = typeof team?.score === 'number' ? team.score : 0;
+      const oScore = typeof opp?.score === 'number' ? opp.score : 0;
+      const fmt = (n) => Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+      return `${fmt(tScore)}-${fmt(oScore)}`;
+    }
+
+    async function enrichMatches(list, isCurrent) {
+      return Promise.all(
+        (list || []).map(async (m) => {
+          const [matchData, oppClub] = await Promise.all([
+            fetchJson(m['@id']).catch(() => null),
+            getClubDetails(m.opponent)
+          ]);
+
+          const t1 = matchData?.teams?.team1;
+          const t2 = matchData?.teams?.team2;
+          const isT1Alien = t1?.['@id']?.toLowerCase().includes(CLUB_SLUG);
+          const alienTeam = isT1Alien ? t1 : t2;
+          const oppTeam = isT1Alien ? t2 : t1;
+
+          const alienPlayers = alienTeam?.players?.length ?? 0;
+          const oppPlayers = oppTeam?.players?.length ?? 0;
+
+          const alienScore = typeof alienTeam?.score === 'number' ? alienTeam.score : 0;
+          const oppScore = typeof oppTeam?.score === 'number' ? oppTeam.score : 0;
+
+          return {
+            id: m['@id'].split('/').pop(),
+            url: matchData?.url || `https://www.chess.com/club/matches/${m['@id'].split('/').pop()}`,
+            opponent_name: oppClub.name || m.opponent.split('/').pop(),
+            opponent_logo: oppClub.icon || '',
+            rules: matchData?.settings?.rules || 'chess',
+            start_time: matchData?.start_time || m.start_time || null,
+            alien_players: alienPlayers,
+            opponent_players: oppPlayers,
+            players_needed: Math.max(0, oppPlayers - alienPlayers),
+            player_diff: alienPlayers - oppPlayers,
+            score_display: formatBoardScore(alienTeam, oppTeam),
+            alien_score: alienScore,
+            opp_score: oppScore,
+            score_diff: alienScore - oppScore,
+            is_current: isCurrent
+          };
+        })
+      );
+    }
+
+    async function loadMatches() {
+      const listEl = document.getElementById('matchList');
+      const refreshBtn = document.getElementById('refreshBtn');
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '…';
+      listEl.innerHTML = '<div class="state-msg">Loading live Alien Chess Hub data…</div>';
+
+      try {
+        const clubMatches = await fetchJson(MATCHES_URL);
+
+        const [upcomingDetailed, currentDetailed] = await Promise.all([
+          enrichMatches(clubMatches.registered || [], false),
+          enrichMatches(clubMatches.in_progress || [], true)
+        ]);
+
+        dataStore.upcoming.a = upcomingDetailed
+          .filter(x => x.player_diff < 0)
+          .sort((a, b) => b.players_needed - a.players_needed);
+
+        dataStore.upcoming.b = upcomingDetailed
+          .filter(x => x.player_diff >= 0)
+          .sort((a, b) => b.player_diff - a.player_diff);
+
+        dataStore.current.a = currentDetailed
+          .filter(x => x.score_diff > 0)
+          .sort((a, b) => b.score_diff - a.score_diff);
+
+        dataStore.current.b = currentDetailed
+          .filter(x => x.score_diff <= 0)
+          .sort((a, b) => a.score_diff - b.score_diff);
+
+        document.getElementById('apiJson').textContent = JSON.stringify({
+          club: 'Alien Chess Hub',
+          source: MATCHES_URL,
+          updated_at: new Date().toISOString(),
+          upcoming: {
+            need_players: dataStore.upcoming.a,
+            tied_or_lead: dataStore.upcoming.b
+          },
+          current_matches: {
+            leading: dataStore.current.a,
+            trailing_or_tied: dataStore.current.b
+          }
+        }, null, 2);
+
+        syncTabLabels();
+        render();
+      } catch (err) {
+        listEl.innerHTML = `<div class="state-msg">Could not load Chess.com API (${err.message}).<br/>Click Refresh to retry.</div>`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Refresh';
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      currentTab = 'a';
+      showAll = false;
+      document.getElementById('modeUpcoming').classList.toggle('active', mode === 'upcoming');
+      document.getElementById('modeCurrent').classList.toggle('active', mode === 'current');
+      syncTabLabels();
+      render();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      showAll = false;
+      document.getElementById('tabA').classList.toggle('active', tab === 'a');
+      document.getElementById('tabB').classList.toggle('active', tab === 'b');
+      render();
+    }
+
+    function syncTabLabels() {
+      const isCurrent = currentMode === 'current';
+      document.getElementById('labelA').textContent = isCurrent ? 'Leading' : 'Need Players';
+      document.getElementById('labelB').textContent = isCurrent ? 'Trailing / Tied' : 'Tied / Lead';
+      document.getElementById('countA').textContent = dataStore[currentMode].a.length;
+      document.getElementById('countB').textContent = dataStore[currentMode].b.length;
+      document.getElementById('tabA').classList.toggle('active', currentTab === 'a');
+      document.getElementById('tabB').classList.toggle('active', currentTab === 'b');
+    }
+
+    function toggleShowAll() {
+      showAll = !showAll;
+      render();
+    }
+
+    function render() {
+      const listEl = document.getElementById('matchList');
+      const footerWrap = document.getElementById('footerWrap');
+      const moreBtn = document.getElementById('moreBtn');
+
+      const items = dataStore[currentMode][currentTab] || [];
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="state-msg">No matches in this tab right now.</div>`;
+        footerWrap.style.display = 'none';
+        return;
+      }
+
+      const visible = showAll ? items : items.slice(0, VISIBLE_LIMIT);
+      listEl.innerHTML = visible.map(m => {
+        let badgeClass = 'tied';
+        let badgeText = 'TIED';
+        let leftSummary = `${m.alien_players} vs ${m.opponent_players}`;
+
+        if (m.is_current) {
+          leftSummary = `Score ${m.score_display}`;
+          if (m.score_diff > 0) {
+            badgeClass = 'lead';
+            badgeText = `LEAD ${m.score_display}`;
+          } else if (m.score_diff < 0) {
+            badgeClass = 'need';
+            badgeText = `TRAIL ${m.score_display}`;
+          } else {
+            badgeClass = 'tied';
+            badgeText = `TIED ${m.score_display}`;
+          }
+        } else {
+          if (m.player_diff < 0) {
+            badgeClass = 'need';
+            badgeText = `NEEDS ${m.players_needed}`;
+          } else if (m.player_diff > 0) {
+            badgeClass = 'lead';
+            badgeText = `LEAD +${m.player_diff}`;
+          }
+        }
+
+        const logoHtml = m.opponent_logo
+          ? `<img src="${m.opponent_logo}" alt="${m.opponent_name}" onerror="this.remove(); this.parentElement.textContent='${initials(m.opponent_name)}';" />`
+          : initials(m.opponent_name);
+
+        return `
+          <a class="match-card" href="${m.url}" target="_blank" rel="noopener noreferrer">
+            <div class="logo-wrap">${logoHtml}</div>
+            <div class="match-info">
+              <div class="match-name" title="${m.opponent_name}">${m.opponent_name}</div>
+              <div class="match-meta">${m.rules} · ${formatDate(m.start_time)}</div>
+              <div class="match-status-row">
+                <span class="score-text">${leftSummary}</span>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      if (items.length > VISIBLE_LIMIT) {
+        footerWrap.style.display = 'block';
+        moreBtn.textContent = showAll ? 'Show less' : `See more matches (${items.length - VISIBLE_LIMIT})`;
+      } else {
+        footerWrap.style.display = 'none';
+      }
+    }
+
+    loadMatches();
+  </script>
+</body>
+</html>
